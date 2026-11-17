@@ -44,6 +44,7 @@ import {
     CUSTOM_ENABLE_OMNI_ROLES,
     CUSTOM_ENABLE_OMNI_ONLINE_EVAL_ROLE,
     CUSTOM_ENABLE_PARTICIPANT_ROLES,
+    CUSTOM_ENABLE_DEVOPS_AGENT_SPACE,
     DEFAULT_RETENTION_DAYS,
 } from '../../bin/environment';
 import { GlobalWaf, RegionalWaf } from '../constructs/waf';
@@ -55,6 +56,7 @@ import { TdirRemediation } from '../constructs/tdir-remediation';
 import { TdirUnifiedDataStore } from '../constructs/tdir-unified-data-store';
 import { OmniRoles } from '../constructs/omni-roles';
 import { ParticipantRoles } from '../constructs/participant-roles';
+import { DevOpsAgentSpace } from '../constructs/devops-agent-space';
 import { TdirEscalatedRole } from '../constructs/tdir-escalated-role';
 
 /**
@@ -282,6 +284,8 @@ export class CoreStack extends Stack {
 
         if (CUSTOM_ENABLE_PARTICIPANT_ROLES) {
             new ParticipantRoles(this, 'ParticipantRoles');
+        if (CUSTOM_ENABLE_DEVOPS_AGENT_SPACE) {
+            new DevOpsAgentSpace(this, 'DevOpsAgentSpace');
         }
     }
 }
