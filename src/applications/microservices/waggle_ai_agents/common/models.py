@@ -7,7 +7,7 @@ import os
 from waggle_ai_agents.common import config
 
 # --- Model palette across four providers (Anthropic · Amazon · Meta · OpenAI-OSS); override any via env.
-SONNET_4_6 = (
+SONNET_5_5 = (
     config.CLAUDE_MODEL_ID
 )  # backbone Claude, from config (BEDROCK_CLAUDE_MODEL_ID)
 NOVA_2_LITE = os.getenv("BEDROCK_NOVA_LITE_MODEL_ID", "us.amazon.nova-2-lite-v1:0")
@@ -21,11 +21,11 @@ GPT_OSS = config.GPT_OSS_MODEL_ID  # from config (BEDROCK_GPT_OSS_MODEL_ID)
 AGENT_MODELS: dict[str, str] = {
     "orchestrator": os.getenv(
         "ORCHESTRATOR_MODEL_ID",
-        SONNET_4_6,
+        SONNET_5_5,
     ),  # routing / reasoning
     "nutrition": os.getenv(
         "NUTRITION_MODEL_ID",
-        SONNET_4_6,
+        SONNET_5_5,
     ),  # reasoning-heavy analysis
     "ordering": os.getenv("ORDERING_MODEL_ID", NOVA_2_LITE),  # lightweight tool calls
     "adoption": os.getenv(
