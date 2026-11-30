@@ -15,7 +15,7 @@ as a Bedrock AgentCore Runtime entrypoint.
 | `orchestrator_strands/` | Strands | Claude Sonnet 5.5 | Routes to sub-agents | native OTel |
 | `nutrition_langgraph/` | LangGraph | Claude Sonnet 5.5 | Diet matching + RAG | `aws_langchain` |
 | `ordering_crewai/` | CrewAI | Nova 2 Lite | Cart / checkout / order | `aws_crewai` |
-| `adoption_llamaindex/` | LlamaIndex | Llama 4 Maverick | Browse + adopt | `aws_llama-index` |
+| `adoption_llamaindex/` | LlamaIndex | Nova 2 Lite | Browse + adopt | `aws_llama-index` |
 | `concierge_openai/` | OpenAI Agents SDK | gpt-oss-20b | Conversational Q&A | `aws_openai_agents` |
 
 ## Layout
@@ -60,7 +60,7 @@ waggle_ai_agents/
   path in `config.py` so it works from the parent directory.
 
 Requires **Bedrock model access** in the region for Claude Sonnet 5.5, Nova 2 Lite,
-Llama 4 Maverick, gpt-oss-20b, and Titan Text Embeddings v2 (embeddings for RAG).
+gpt-oss-20b, and Titan Text Embeddings v2 (embeddings for RAG).
 
 ## RAG
 

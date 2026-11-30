@@ -271,8 +271,7 @@ validate_bedrock_model_access() {
 
     local models=(
         "us.anthropic.claude-sonnet-5-5:orchestrator,nutrition"
-        "us.amazon.nova-2-lite-v1:0:ordering"
-        "us.meta.llama4-maverick-17b-instruct-v1:0:adoption"
+        "us.amazon.nova-2-lite-v1:0:ordering,adoption"
         "openai.gpt-oss-20b-1:0:concierge"
     )
     local unavailable=()
