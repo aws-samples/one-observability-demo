@@ -1,8 +1,8 @@
 # Orchestrator runtime (Strands). Calls sub-agent runtimes via boto3 InvokeAgentRuntime.
-strands-agents
-strands-agents-tools
-boto3
-httpx
-python-dotenv
-bedrock-agentcore
-aws-opentelemetry-distro>=0.18.0
+strands-agents==1.69.0
+strands-agents-tools==0.9.0
+boto3==1.44.20
+httpx==0.29.0
+python-dotenv==1.2.4
+bedrock-agentcore==1.30.0
+aws-opentelemetry-distro==0.24.0

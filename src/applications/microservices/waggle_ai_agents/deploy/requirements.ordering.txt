@@ -1,7 +1,7 @@
 # Ordering runtime (CrewAI, talks to Bedrock via LiteLLM).
-crewai
-boto3
-httpx
-python-dotenv
-bedrock-agentcore
-aws-opentelemetry-distro>=0.18.0
+crewai==1.15.50
+boto3==1.44.20
+httpx==0.28.1
+python-dotenv==1.2.4
+bedrock-agentcore==1.30.0
+aws-opentelemetry-distro==0.24.0

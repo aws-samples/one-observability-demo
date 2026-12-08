@@ -1,9 +1,9 @@
 # Nutrition runtime (LangGraph + Bedrock KB retrieval).
-langgraph
-langchain-aws
-langchain-core
-boto3
-httpx
-python-dotenv
-bedrock-agentcore
-aws-opentelemetry-distro>=0.18.0
+langgraph==1.2.25
+langchain-aws==1.10.2
+langchain-core==1.9.2
+boto3==1.44.20
+httpx==0.29.0
+python-dotenv==1.2.4
+bedrock-agentcore==1.30.0
+aws-opentelemetry-distro==0.24.0
