@@ -391,7 +391,7 @@ scanners:
       - misconfig
       - secret
       - license
-      severity: MEDIUM
+      severity_threshold: MEDIUM
       ignore_unfixed: false
       license_full: false
       disable_telemetry: true
