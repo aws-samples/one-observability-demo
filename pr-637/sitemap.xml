@@ -269,6 +269,30 @@
          <lastmod>2026-12-08</lastmod>
     </url>
     <url>
+         <loc>https://aws-samples.github.io/one-observability-demo/api/constructs/participant-roles/</loc>
+         <lastmod>2026-12-08</lastmod>
+    </url>
+    <url>
+         <loc>https://aws-samples.github.io/one-observability-demo/api/constructs/participant-roles/classes/ParticipantRoles/</loc>
+         <lastmod>2026-12-08</lastmod>
+    </url>
+    <url>
+         <loc>https://aws-samples.github.io/one-observability-demo/api/constructs/participant-roles/interfaces/ParticipantRolesProperties/</loc>
+         <lastmod>2026-12-08</lastmod>
+    </url>
+    <url>
+         <loc>https://aws-samples.github.io/one-observability-demo/api/constructs/participant-roles/variables/DYNAMODB_WORKSHOP_POLICY_NAME/</loc>
+         <lastmod>2026-12-08</lastmod>
+    </url>
+    <url>
+         <loc>https://aws-samples.github.io/one-observability-demo/api/constructs/participant-roles/variables/PARTICIPANT_ROLE_NAMES/</loc>
+         <lastmod>2026-12-08</lastmod>
+    </url>
+    <url>
+         <loc>https://aws-samples.github.io/one-observability-demo/api/constructs/participant-roles/variables/RUM_IDENTITY_POOL_NAME/</loc>
+         <lastmod>2026-12-08</lastmod>
+    </url>
+    <url>
          <loc>https://aws-samples.github.io/one-observability-demo/api/constructs/queue/</loc>
          <lastmod>2026-12-08</lastmod>
     </url>
