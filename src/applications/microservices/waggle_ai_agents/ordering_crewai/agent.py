@@ -64,6 +64,9 @@ def run(query: str, user_id: str | None = None, session_id: str | None = None) -
         tools=[list_available_foods, add_food_to_cart, view_cart, checkout_cart],
         verbose=False,
         allow_delegation=False,
+        # Both checks call Bedrock CountTokens, which Nova does not support; each run starts a fresh, short context.
+        respect_context_window=False,
+        use_better_compaction=False,
     )
 
     task = Task(

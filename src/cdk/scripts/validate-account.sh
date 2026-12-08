@@ -270,10 +270,9 @@ validate_bedrock_model_access() {
     fi
 
     local models=(
-        "us.anthropic.claude-sonnet-4-6:orchestrator,nutrition"
-        "us.amazon.nova-2-lite-v1:0:ordering"
-        "us.meta.llama4-maverick-17b-instruct-v1:0:adoption"
-        "openai.gpt-oss-120b-1:0:concierge"
+        "us.anthropic.claude-sonnet-5-5:orchestrator,nutrition"
+        "us.amazon.nova-2-lite-v1:0:ordering,adoption"
+        "openai.gpt-oss-20b-1:0:concierge"
     )
     local unavailable=()
     for entry in "${models[@]}"; do
