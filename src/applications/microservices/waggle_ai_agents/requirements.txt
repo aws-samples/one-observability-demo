@@ -1,27 +1,27 @@
 # Orchestrator
-strands-agents
-strands-agents-tools
+strands-agents==1.69.0
+strands-agents-tools==0.9.0
 
 # Nutrition sub-agent (LangGraph)
-langgraph
-langchain-aws
-langchain-core
+langgraph==1.2.25
+langchain-aws==1.10.2
+langchain-core==1.9.2
 
 # Ordering sub-agent (CrewAI, talks to Bedrock via LiteLLM)
-crewai
+crewai==1.15.50
 
 # Adoption sub-agent (LlamaIndex on Bedrock Converse)
-llama-index-core
-llama-index-llms-bedrock-converse
+llama-index-core==0.14.26
+llama-index-llms-bedrock-converse==0.16.0
 
 # Concierge sub-agent (OpenAI Agents SDK -> Bedrock via LiteLLM / SigV4)
-openai-agents[litellm]
+openai-agents[litellm]==0.20.0
 
 # Shared
-httpx
-python-dotenv
-boto3
+httpx==0.28.1
+python-dotenv==1.2.4
+boto3==1.44.20
 
 # Observability — ADOT auto-instruments CrewAI, LangChain/LangGraph,
 # LlamaIndex, and OpenAI Agents; Strands emits OTel natively.
-aws-opentelemetry-distro>=0.18.0
+aws-opentelemetry-distro==0.24.0
