@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 import { Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import { ICluster, TaskDefinition } from 'aws-cdk-lib/aws-ecs';
 import { Effect, PolicyStatement, Role, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
-import { Code, Function as LambdaFunction, Runtime, Tracing } from 'aws-cdk-lib/aws-lambda';
+import { Function as LambdaFunction } from 'aws-cdk-lib/aws-lambda';
 import { LogGroup, RetentionDays } from 'aws-cdk-lib/aws-logs';
 import { CfnSchedule } from 'aws-cdk-lib/aws-scheduler';
 import { DefinitionBody, LogLevel, StateMachine, TaskInput, Wait, WaitTime } from 'aws-cdk-lib/aws-stepfunctions';
@@ -22,35 +22,17 @@ export interface ProfilesFaultScheduleProperties {
     /** EventBridge Scheduler expression, evaluated in UTC */
     scheduleExpression: string;
     faultDurationMinutes: number;
+    /** The traffic generator Lambda, which runs the `fault` scenario */
+    switchFunction: LambdaFunction;
 }
 
-/** Injects the petsearch CPU regression on a schedule, then reverts it after a fixed window. */
+/** Injects the petsearch CPU regression on a schedule, then reverts it after a fixed window. Runs through the traffic generator Lambda. */
 export class ProfilesFaultSchedule extends Construct {
     constructor(scope: Construct, id: string, properties: ProfilesFaultScheduleProperties) {
         super(scope, id);
         const stack = Stack.of(this);
 
-        const switchFunction = new LambdaFunction(this, 'SwitchFunction', {
-            runtime: Runtime.PYTHON_3_14,
-            handler: 'index.handler',
-            code: Code.fromAsset('../applications/lambda/profiles-fault-switch-python', {
-                exclude: ['test_*.py', '__pycache__'],
-            }),
-            timeout: Duration.minutes(1),
-            memorySize: 256,
-            tracing: Tracing.ACTIVE,
-            description: 'Switches petsearch between its clean build and the profiles CPU regression',
-            environment: {
-                CLUSTER_NAME: properties.cluster.clusterName,
-                SERVICE_NAME: properties.serviceName,
-                CONTAINER_NAME: properties.containerName,
-                FAULT_NAME: 'cpu-regex',
-            },
-            logGroup: new LogGroup(this, 'SwitchFunctionLogGroup', {
-                retention: RetentionDays.ONE_WEEK,
-                removalPolicy: RemovalPolicy.DESTROY,
-            }),
-        });
+        const switchFunction = properties.switchFunction;
 
         const serviceArn = stack.formatArn({
             service: 'ecs',
@@ -92,7 +74,14 @@ export class ProfilesFaultSchedule extends Construct {
         const invoke = (action: 'inject' | 'revert') =>
             new LambdaInvoke(this, action === 'inject' ? 'InjectFault' : 'RevertFault', {
                 lambdaFunction: switchFunction,
-                payload: TaskInput.fromObject({ action }),
+                payload: TaskInput.fromObject({
+                    scenario: 'fault',
+                    action,
+                    cluster: properties.cluster.clusterName,
+                    service: properties.serviceName,
+                    container: properties.containerName,
+                    faultName: 'cpu-regex',
+                }),
                 payloadResponseOnly: true,
                 retryOnServiceExceptions: true,
             });
@@ -152,10 +141,19 @@ export class ProfilesFaultSchedule extends Construct {
         NagSuppressions.addResourceSuppressions(
             this,
             [
-                { id: 'AwsSolutions-IAM4', reason: 'Lambda basic execution managed policy for the switch function' },
                 {
                     id: 'AwsSolutions-IAM5',
-                    reason: 'RegisterTaskDefinition and DescribeTaskDefinition have no resource-level permissions; Lambda and X-Ray defaults',
+                    reason: 'Lambda invoke on any version and X-Ray defaults for the state machine role',
+                },
+            ],
+            true,
+        );
+        NagSuppressions.addResourceSuppressions(
+            switchFunction.role!,
+            [
+                {
+                    id: 'AwsSolutions-IAM5',
+                    reason: 'RegisterTaskDefinition and DescribeTaskDefinition have no resource-level permissions',
                 },
             ],
             true,

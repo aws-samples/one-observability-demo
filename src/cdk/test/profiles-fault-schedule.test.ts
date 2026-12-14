@@ -7,6 +7,7 @@ import { App, Aspects, Stack } from 'aws-cdk-lib';
 import { Annotations, Match, Template } from 'aws-cdk-lib/assertions';
 import { Vpc } from 'aws-cdk-lib/aws-ec2';
 import { Cluster, ContainerImage, FargateTaskDefinition, LogDrivers } from 'aws-cdk-lib/aws-ecs';
+import { Code, Function as LambdaFunction, Runtime } from 'aws-cdk-lib/aws-lambda';
 import { AwsSolutionsChecks } from 'cdk-nag';
 import { ProfilesFaultSchedule } from '../lib/constructs/profiles-fault-schedule';
 import { WorkshopNagPack } from '../lib/utils/utilities';
@@ -23,6 +24,11 @@ function synthesize() {
         image: ContainerImage.fromRegistry('petsearch'),
         logging: LogDrivers.awsLogs({ streamPrefix: 'petsearch' }),
     });
+    const switchFunction = new LambdaFunction(stack, 'Switch', {
+        runtime: Runtime.NODEJS_22_X,
+        handler: 'index.handler',
+        code: Code.fromInline('exports.handler = async () => ({});'),
+    });
     new ProfilesFaultSchedule(stack, 'Fault', {
         cluster,
         serviceName: 'petsearch-java',
@@ -30,6 +36,7 @@ function synthesize() {
         containerName: 'container',
         scheduleExpression: 'cron(0 16 * * ? *)',
         faultDurationMinutes: 60,
+        switchFunction,
     });
     Aspects.of(stack).add(new AwsSolutionsChecks());
     Aspects.of(stack).add(new WorkshopNagPack());
@@ -75,7 +82,20 @@ test('scopes UpdateService to the petsearch service and PassRole to its task rol
     });
 });
 
+test('runs the fault scenario through the shared Lambda', () => {
+    const machine = Object.values(template.findResources('AWS::StepFunctions::StateMachine'))[0];
+    const definition = JSON.stringify(machine.Properties.DefinitionString);
+    expect(definition).toContain('scenario');
+    expect(definition).toContain('fault');
+    expect(definition).toContain('petsearch-java');
+    template.resourceCountIs('AWS::Lambda::Function', 1);
+});
+
 test('passes cdk-nag', () => {
     const errors = Annotations.fromStack(stack).findError('*', Match.stringLikeRegexp('.*'));
-    expect(errors.filter((e) => e.id.startsWith('/TestStack/Fault/'))).toEqual([]);
+    expect(
+        errors.filter(
+            (e) => e.id.startsWith('/TestStack/Fault/') || e.id.includes('/Switch/ServiceRole/DefaultPolicy'),
+        ),
+    ).toEqual([]);
 });

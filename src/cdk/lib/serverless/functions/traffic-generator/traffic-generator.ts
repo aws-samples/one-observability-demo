@@ -26,16 +26,36 @@ import { LambdaRestApi } from 'aws-cdk-lib/aws-apigateway';
 import { NagSuppressions } from 'cdk-nag';
 import { SSM_PARAMETER_NAMES } from '../../../../bin/constants';
 import { Stack } from 'aws-cdk-lib';
-import { CONCURRENT_USERS, PARAMETER_STORE_PREFIX } from '../../../../bin/environment';
+import { Rule, RuleTargetInput, Schedule } from 'aws-cdk-lib/aws-events';
+import { LambdaFunction } from 'aws-cdk-lib/aws-events-targets';
+import {
+    CONCURRENT_USERS,
+    ENABLE_WAGGLE_TRAFFIC,
+    PARAMETER_STORE_PREFIX,
+    WAGGLE_TRAFFIC_SCHEDULE,
+} from '../../../../bin/environment';
+
+const WAGGLE_STATE_PARAMETER = `${PARAMETER_STORE_PREFIX}/waggle-traffic-state`;
 // import { CfnServiceLevelObjective } from 'aws-cdk-lib/aws-applicationsignals';
 
-/** Node.js Lambda that generates synthetic traffic against the workshop microservices. */
+/**
+ * Node.js Lambda that generates synthetic traffic against the workshop microservices.
+ * The event's `scenario` picks the work: petsite journeys (default), one Waggle chat turn, or the petsearch fault switch.
+ */
 export class TrafficGeneratorFunction extends WokshopLambdaFunction {
     public api: LambdaRestApi;
     constructor(scope: Construct, id: string, properties: WorkshopLambdaFunctionProperties) {
         super(scope, id, properties);
 
         this.createOutputs();
+
+        if (ENABLE_WAGGLE_TRAFFIC) {
+            new Rule(this, 'WaggleScheduleRule', {
+                schedule: Schedule.expression(WAGGLE_TRAFFIC_SCHEDULE),
+            }).addTarget(
+                new LambdaFunction(this.function, { event: RuleTargetInput.fromObject({ scenario: 'waggle' }) }),
+            );
+        }
 
         // TODO: Re-enable after Lambda services are discovered by ApplicationSignals
         // Lambda SLO temporarily removed - services need to be invoked first for discovery
@@ -86,6 +106,12 @@ export class TrafficGeneratorFunction extends WokshopLambdaFunction {
                         ],
                         actions: ['ssm:GetParameter'],
                     }),
+                    new PolicyStatement({
+                        resources: [
+                            `arn:aws:ssm:${Stack.of(this).region}:${Stack.of(this).account}:parameter${WAGGLE_STATE_PARAMETER}`,
+                        ],
+                        actions: ['ssm:GetParameter', 'ssm:PutParameter'],
+                    }),
                 ],
                 roles: [this.function.role!],
             });
@@ -111,6 +137,7 @@ export class TrafficGeneratorFunction extends WokshopLambdaFunction {
         return {
             PETSITE_URL_PARAMETER_NAME: `${PARAMETER_STORE_PREFIX}/${SSM_PARAMETER_NAMES.PETSITE_URL}`,
             CONCURRENT_USERS: `${CONCURRENT_USERS}`,
+            WAGGLE_STATE_PARAMETER_NAME: WAGGLE_STATE_PARAMETER,
             OTEL_NODE_DISABLED_INSTRUMENTATIONS: 'none',
             OTEL_AWS_APPLICATION_SIGNALS_ENABLED: 'true',
             OTEL_METRICS_EXPORTER: 'none',
@@ -125,7 +152,7 @@ export class TrafficGeneratorFunction extends WokshopLambdaFunction {
     getBundling(): BundlingOptions {
         return {
             externalModules: [],
-            nodeModules: ['@aws-sdk/client-ssm'],
+            nodeModules: ['@aws-sdk/client-ecs', '@aws-sdk/client-ssm'],
         };
     }
 

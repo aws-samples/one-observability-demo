@@ -34,7 +34,7 @@ SPDX-License-Identifier: Apache-2.0
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { RemovalPolicy, Stack, StackProps, Stage, Fn } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-import { Cluster } from 'aws-cdk-lib/aws-ecs';
+import { Cluster, TaskDefinition } from 'aws-cdk-lib/aws-ecs';
 import { Utilities } from '../utils/utilities';
 import { WorkshopNetwork } from '../constructs/network';
 import { WorkshopEcs } from '../constructs/ecs';
@@ -184,6 +184,7 @@ export class MicroservicesStage extends Stage {
  * Lambda functions, canaries, and WAF associations.
  */
 export class MicroservicesStack extends Stack {
+    private petSearchFaultTarget?: { serviceName: string; taskDefinition: TaskDefinition; containerName: string };
     public microservices: Map<string, Microservice>;
 
     constructor(scope: Construct, id: string, properties: MicroserviceApplicationsProperties) {
@@ -426,14 +427,11 @@ export class MicroservicesStack extends Stack {
                         if (!petSearchService) {
                             throw new Error('ENABLE_PROFILES_FAULT_SCHEDULE needs the petsearch ECS service');
                         }
-                        new ProfilesFaultSchedule(this, 'PetSearchProfilesFault', {
-                            cluster: imports.ecsExports.cluster,
+                        this.petSearchFaultTarget = {
                             serviceName: petSearchService.serviceName,
                             taskDefinition: svc.taskDefinition,
                             containerName: svc.container.containerName,
-                            scheduleExpression: PROFILES_FAULT_SCHEDULE,
-                            faultDurationMinutes: PROFILES_FAULT_DURATION_MINUTES,
-                        });
+                        };
                     }
                 } else {
                     throw new Error(`EKS is not supported for ${name}`);
@@ -638,6 +636,7 @@ export class MicroservicesStack extends Stack {
             throw new Error('Traffic canary not found');
         }
 
+        let trafficGenerator: TrafficGeneratorFunction | undefined;
         for (const name of properties.lambdaFunctions.keys()) {
             const lambdafunction = properties.lambdaFunctions.get(name) as WorkshopLambdaFunctionProperties;
 
@@ -656,7 +655,7 @@ export class MicroservicesStack extends Stack {
                 }
             }
             if (name == LambdaFunctionNames.TrafficGenerator) {
-                new TrafficGeneratorFunction(this, name, {
+                trafficGenerator = new TrafficGeneratorFunction(this, name, {
                     ...lambdafunction,
                 });
             }
@@ -703,6 +702,19 @@ export class MicroservicesStack extends Stack {
                     ...lambdafunction,
                 });
             }
+        }
+
+        if (this.petSearchFaultTarget) {
+            if (!trafficGenerator) {
+                throw new Error('ENABLE_PROFILES_FAULT_SCHEDULE needs the traffic generator Lambda');
+            }
+            new ProfilesFaultSchedule(this, 'PetSearchProfilesFault', {
+                cluster: imports.ecsExports.cluster,
+                ...this.petSearchFaultTarget,
+                scheduleExpression: PROFILES_FAULT_SCHEDULE,
+                faultDurationMinutes: PROFILES_FAULT_DURATION_MINUTES,
+                switchFunction: trafficGenerator.function,
+            });
         }
 
         NagSuppressions.addResourceSuppressions(canaryArtifactBucket, [

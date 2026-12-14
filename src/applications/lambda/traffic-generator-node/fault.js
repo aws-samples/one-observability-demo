@@ -60,7 +60,9 @@ async function switchFault({ action, cluster, service, container, faultName = 'c
     const version = buildVersion(action, faultName, new Date());
     const services = await ecs.send(new DescribeServicesCommand({ cluster, services: [service] }));
     const currentArn = services.services[0].taskDefinition;
-    const described = await ecs.send(new DescribeTaskDefinitionCommand({ taskDefinition: currentArn, include: ['TAGS'] }));
+    const described = await ecs.send(
+        new DescribeTaskDefinitionCommand({ taskDefinition: currentArn, include: ['TAGS'] }),
+    );
     const taskDefinition = { ...described.taskDefinition };
 
     if (!taskDefinition.containerDefinitions.some((definition) => definition.name === container)) {

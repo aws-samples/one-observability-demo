@@ -59,7 +59,10 @@ describe('switchFault', () => {
                             status: 'ACTIVE',
                             family: 'petsearch',
                             containerDefinitions: [
-                                { name: 'container', environment: [{ name: 'OTEL_RESOURCE_ATTRIBUTES', value: ATTRS }] },
+                                {
+                                    name: 'container',
+                                    environment: [{ name: 'OTEL_RESOURCE_ATTRIBUTES', value: ATTRS }],
+                                },
                                 { name: 'cloudwatch-agent', environment: [{ name: 'CW_CONFIG_CONTENT', value: '{}' }] },
                             ],
                         },
@@ -92,9 +95,9 @@ describe('switchFault', () => {
     });
 
     test('rejects an unknown action', async () => {
-        await expect(switchFault({ action: 'explode', cluster: 'c', service: 's', container: 'container' })).rejects.toThrow(
-            'inject or revert',
-        );
+        await expect(
+            switchFault({ action: 'explode', cluster: 'c', service: 's', container: 'container' }),
+        ).rejects.toThrow('inject or revert');
     });
 
     test('rejects a missing container', async () => {

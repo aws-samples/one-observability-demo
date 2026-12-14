@@ -248,7 +248,8 @@ export const TRAFFIC_GENERATOR_FUNCTION = {
     handler: 'handler',
     scheduleExpression: 'rate(2 minutes)',
     enableSchedule: CONCURRENT_USERS > 0,
-    timeout: Duration.seconds(90),
+    // A Waggle chat turn can take minutes while the agents work.
+    timeout: Duration.seconds(300),
 };
 
 export const PETFOOD_IMAGE_GENERATOR_FUNCTION = {
@@ -362,6 +363,10 @@ export const CUSTOM_ENABLE_SLO = process.env.CUSTOM_ENABLE_SLO == 'true' || fals
 export const CUSTOM_ENABLE_ZEUS = process.env.CUSTOM_ENABLE_ZEUS == 'true' || false;
 
 /** Daily petsearch CPU regression for the profiles use case. Off by default: it degrades petsearch on purpose. */
+/** Sends one Waggle chat turn through petsite on a schedule. */
+export const ENABLE_WAGGLE_TRAFFIC = process.env.ENABLE_WAGGLE_TRAFFIC != 'false';
+export const WAGGLE_TRAFFIC_SCHEDULE = process.env.WAGGLE_TRAFFIC_SCHEDULE || 'rate(30 minutes)';
+
 export const ENABLE_PROFILES_FAULT_SCHEDULE = process.env.ENABLE_PROFILES_FAULT_SCHEDULE == 'true' || false;
 /** EventBridge Scheduler expression, in UTC. */
 export const PROFILES_FAULT_SCHEDULE = process.env.PROFILES_FAULT_SCHEDULE || 'cron(0 16 * * ? *)';

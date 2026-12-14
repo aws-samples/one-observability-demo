@@ -30,7 +30,8 @@ async function readState(stateParameter, sessionTurns) {
     try {
         state = JSON.parse(await getParameter(stateParameter));
     } catch (error) {
-        if (error.name !== 'ParameterNotFound') console.log(`State unreadable, starting a new conversation: ${error.message}`);
+        if (error.name !== 'ParameterNotFound')
+            console.log(`State unreadable, starting a new conversation: ${error.message}`);
         return freshState();
     }
     if ((state.turn ?? 0) >= sessionTurns) return freshState();
@@ -39,7 +40,12 @@ async function readState(stateParameter, sessionTurns) {
 
 async function writeState(stateParameter, state) {
     await ssm.send(
-        new PutParameterCommand({ Name: stateParameter, Value: JSON.stringify(state), Type: 'String', Overwrite: true }),
+        new PutParameterCommand({
+            Name: stateParameter,
+            Value: JSON.stringify(state),
+            Type: 'String',
+            Overwrite: true,
+        }),
     );
 }
 
@@ -58,7 +64,9 @@ async function runWaggleTurn(environment = process.env) {
     const message = options[Math.floor(Math.random() * options.length)];
     const baseUrl = (await getParameter(urlParameter)).replace(/\/+$/, '');
     const turn = state.turn + 1;
-    console.log(`Waggle turn ${turn}/${sessionTurns} agent=${agent} user=${state.userId} session=${state.sessionId || '(new)'}`);
+    console.log(
+        `Waggle turn ${turn}/${sessionTurns} agent=${agent} user=${state.userId} session=${state.sessionId || '(new)'}`,
+    );
 
     const started = Date.now();
     const response = await fetch(`${baseUrl}/waggle/messages`, {
@@ -80,7 +88,15 @@ async function runWaggleTurn(environment = process.env) {
     await writeState(stateParameter, { sessionId, userId: state.userId, turn });
     return {
         statusCode: 200,
-        body: { agent, turn, sessionTurns, userId: state.userId, sessionId, seconds: (Date.now() - started) / 1000, replyChars: reply.length },
+        body: {
+            agent,
+            turn,
+            sessionTurns,
+            userId: state.userId,
+            sessionId,
+            seconds: (Date.now() - started) / 1000,
+            replyChars: reply.length,
+        },
     };
 }
 

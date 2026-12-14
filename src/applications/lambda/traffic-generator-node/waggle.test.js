@@ -63,7 +63,10 @@ test('continues the session and rotates to the next agent', async () => {
     const result = await runWaggleTurn(environment);
 
     expect(result.body).toMatchObject({ agent: 'ordering', turn: 2, userId: 'user00042' });
-    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toMatchObject({ sessionId: 'session-1', userId: 'user00042' });
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toMatchObject({
+        sessionId: 'session-1',
+        userId: 'user00042',
+    });
 });
 
 test('starts a new conversation after the last turn', async () => {
@@ -76,7 +79,12 @@ test('starts a new conversation after the last turn', async () => {
 
 test('fails without advancing the turn when petsite errors', async () => {
     mockSsm({ sessionId: 'session-1', userId: 'user00042', turn: 1 });
-    global.fetch = jest.fn(async () => ({ ok: false, status: 502, text: async () => 'bad gateway', headers: { get: () => null } }));
+    global.fetch = jest.fn(async () => ({
+        ok: false,
+        status: 502,
+        text: async () => 'bad gateway',
+        headers: { get: () => null },
+    }));
 
     await expect(runWaggleTurn(environment)).rejects.toThrow('HTTP 502');
     expect(puts()).toHaveLength(0);
