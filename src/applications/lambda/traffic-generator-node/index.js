@@ -8,7 +8,7 @@ const https = require('node:https');
 
 const ssmClient = new SSMClient({});
 
-exports.handler = async (event) => {
+async function runPetsiteTraffic(event) {
     console.log('Traffic generator started:', JSON.stringify(event));
 
     const startTime = Date.now();
@@ -95,6 +95,15 @@ exports.handler = async (event) => {
             timestamp: new Date().toISOString(),
         },
     };
+}
+
+/** Scenario comes from the schedule input; the default keeps the original petsite journeys. */
+exports.handler = async (event) => {
+    const scenario = event?.scenario ?? 'petsite';
+    if (scenario === 'waggle') return require('./waggle').runWaggleTurn();
+    if (scenario === 'fault') return require('./fault').switchFault(event);
+    if (scenario === 'petsite') return runPetsiteTraffic(event);
+    throw new Error(`Unknown scenario: ${scenario}`);
 };
 
 /**
