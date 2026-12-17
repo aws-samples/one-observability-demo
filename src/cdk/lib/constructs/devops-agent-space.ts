@@ -65,7 +65,7 @@ export class DevOpsAgentSpace extends Construct {
                 'One Observability Workshop — pre-provisioned for Application Observability and Analytics modules',
             operatorApp: {
                 iam: {
-                    roleArn: props.operatorRole.roleArn,
+                    operatorAppRoleArn: props.operatorRole.roleArn,
                 },
             },
         });
@@ -74,8 +74,14 @@ export class DevOpsAgentSpace extends Construct {
         // Registers this account as a monitored account so the agent can read its telemetry.
         const association = new CfnAssociation(this, 'AccountAssociation', {
             agentSpaceId: this.agentSpace.ref,
-            associationType: 'AWS',
-            monitoringRoleArn: props.agentRole.roleArn,
+            serviceId: 'aws',
+            configuration: {
+                aws: {
+                    accountId: Stack.of(this).account,
+                    accountType: 'monitor',
+                    assumableRoleArn: props.agentRole.roleArn,
+                },
+            },
         });
 
         association.addDependency(this.agentSpace);
