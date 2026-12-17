@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 */
 
 /**
- * Pre-provisions the AWS DevOps Agent space for the One Observability Workshop.
+ * Pre-provisions the AWS Ops Agent space for the One Observability Workshop.
  *
  * This construct creates the agent space and account association only. It references the
  * IAM roles by ARN — the roles are pre-provisioned separately by DevOpsAgentRoles, following
@@ -12,7 +12,7 @@ SPDX-License-Identifier: Apache-2.0
  * at space-creation time.
  *
  * Participants still connect the space to Omni themselves (Settings → Integrations →
- * AWS DevOps Agent → Select space), so the hands-on step is preserved.
+ * AWS Ops Agent → Select space), so the hands-on step is preserved.
  *
  * @packageDocumentation
  */
@@ -47,7 +47,7 @@ export interface DevOpsAgentSpaceProps {
 }
 
 /**
- * Creates the `one-observability-workshop` AWS DevOps Agent space and its account association,
+ * Creates the `one-observability-workshop` AWS Ops Agent space and its account association,
  * using pre-provisioned IAM roles supplied via props.
  */
 export class DevOpsAgentSpace extends Construct {

@@ -4,9 +4,9 @@ SPDX-License-Identifier: Apache-2.0
 */
 
 /**
- * Pre-provisions the IAM roles required by AWS DevOps Agent for the One Observability Workshop.
+ * Pre-provisions the IAM roles required by AWS Ops Agent for the One Observability Workshop.
  *
- * The DevOps Agent space creation wizard (and the CDK CfnAgentSpace resource) reference IAM roles
+ * The Ops Agent space creation wizard (and the CDK CfnAgentSpace resource) reference IAM roles
  * during setup. Under the workshop's hardened participant policy, `iam:CreateRole` and
  * `iam:AttachRolePolicy` are not available to participants. This construct pre-provisions both
  * roles using the elevated CodeBuild deployment role instead, following the same Option B pattern
@@ -63,7 +63,7 @@ export class DevOpsAgentRoles extends Construct {
         this.agentRole = new Role(this, 'AgentRole', {
             roleName: DEVOPS_AGENT_ROLE_NAME,
             description:
-                'Assumed by the AWS DevOps Agent service to monitor and investigate resources in the workshop account',
+                'Assumed by the AWS Ops Agent service to monitor and investigate resources in the workshop account',
             assumedBy: new ServicePrincipal('aidevops.amazonaws.com', {
                 conditions: { StringEquals: { 'aws:SourceAccount': account } },
             }),
@@ -107,7 +107,7 @@ export class DevOpsAgentRoles extends Construct {
         // ── Operator role ──────────────────────────────────────────────────────────────
         this.operatorRole = new Role(this, 'OperatorRole', {
             roleName: DEVOPS_AGENT_OPERATOR_ROLE_NAME,
-            description: 'Operator app role for DevOps Agent — assumed by workshop participants via the web app',
+            description: 'Operator app role for AWS Ops Agent — assumed by workshop participants via the web app',
             assumedBy: new ServicePrincipal('aidevops.amazonaws.com'),
             managedPolicies: [ManagedPolicy.fromAwsManagedPolicyName('AIDevOpsOperatorAppAccessPolicy')],
         });
