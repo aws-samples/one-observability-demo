@@ -16,23 +16,25 @@ jest.mock('@aws-sdk/client-ecs', () => {
 
 const { switchFault, switchContainer, buildVersion } = require('./fault');
 
+const call = (name) => mockSend.mock.calls.map(([command]) => command).find((command) => command.name === name);
+
 const ATTRS = 'service.name=petsearch-api-java,service.namespace=petadoptions';
-const envOf = (container) => Object.fromEntries(container.environment.map((e) => [e.name, e.value]));
+const environmentOf = (container) => Object.fromEntries(container.environment.map((item) => [item.name, item.value]));
 
 describe('switchContainer', () => {
     const container = { name: 'container', environment: [{ name: 'OTEL_RESOURCE_ATTRIBUTES', value: ATTRS }] };
 
     test('inject sets the fault and the version', () => {
-        const env = envOf(switchContainer(container, 'inject', 'cpu-regex', 'v1'));
-        expect(env.PETSEARCH_FAULT).toBe('cpu-regex');
-        expect(env.OTEL_RESOURCE_ATTRIBUTES).toBe(`${ATTRS},service.version=v1`);
+        const environment = environmentOf(switchContainer(container, 'inject', 'cpu-regex', 'v1'));
+        expect(environment.PETSEARCH_FAULT).toBe('cpu-regex');
+        expect(environment.OTEL_RESOURCE_ATTRIBUTES).toBe(`${ATTRS},service.version=v1`);
     });
 
     test('revert removes the fault and replaces the version', () => {
         const injected = switchContainer(container, 'inject', 'cpu-regex', 'v1');
-        const env = envOf(switchContainer(injected, 'revert', 'cpu-regex', 'v2'));
-        expect(env.PETSEARCH_FAULT).toBeUndefined();
-        expect(env.OTEL_RESOURCE_ATTRIBUTES).toBe(`${ATTRS},service.version=v2`);
+        const environment = environmentOf(switchContainer(injected, 'revert', 'cpu-regex', 'v2'));
+        expect(environment.PETSEARCH_FAULT).toBeUndefined();
+        expect(environment.OTEL_RESOURCE_ATTRIBUTES).toBe(`${ATTRS},service.version=v2`);
     });
 });
 
@@ -49,9 +51,10 @@ describe('switchFault', () => {
         mockSend.mockReset();
         mockSend.mockImplementation(async (command) => {
             switch (command.name) {
-                case 'DescribeServices':
+                case 'DescribeServices': {
                     return { services: [{ taskDefinition: arn }] };
-                case 'DescribeTaskDefinition':
+                }
+                case 'DescribeTaskDefinition': {
                     return {
                         taskDefinition: {
                             taskDefinitionArn: arn,
@@ -71,15 +74,16 @@ describe('switchFault', () => {
                             { key: 'app', value: 'petsearch' },
                         ],
                     };
-                case 'RegisterTaskDefinition':
+                }
+                case 'RegisterTaskDefinition': {
                     return { taskDefinition: { taskDefinitionArn: 'arn:new:9' } };
-                default:
+                }
+                default: {
                     return {};
+                }
             }
         });
     });
-
-    const call = (name) => mockSend.mock.calls.map(([c]) => c).find((c) => c.name === name);
 
     test('registers a copy with the fault and points the service at it', async () => {
         const result = await switchFault({ action: 'inject', cluster: 'c', service: 's', container: 'container' });
@@ -88,8 +92,8 @@ describe('switchFault', () => {
         expect(registered.taskDefinitionArn).toBeUndefined();
         expect(registered.revision).toBeUndefined();
         expect(registered.tags).toEqual([{ key: 'app', value: 'petsearch' }]);
-        expect(envOf(registered.containerDefinitions[0]).PETSEARCH_FAULT).toBe('cpu-regex');
-        expect(envOf(registered.containerDefinitions[1])).toEqual({ CW_CONFIG_CONTENT: '{}' });
+        expect(environmentOf(registered.containerDefinitions[0]).PETSEARCH_FAULT).toBe('cpu-regex');
+        expect(environmentOf(registered.containerDefinitions[1])).toEqual({ CW_CONFIG_CONTENT: '{}' });
         expect(call('UpdateService').input).toEqual({ cluster: 'c', service: 's', taskDefinition: 'arn:new:9' });
         expect(result.taskDefinition).toBe('arn:new:9');
     });

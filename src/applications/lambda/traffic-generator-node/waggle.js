@@ -13,7 +13,7 @@ const BROWSER_USER_AGENT =
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 traffic-generator';
 
 function newUserId() {
-    return `user${String(Math.floor(Math.random() * 99999) + 1).padStart(5, '0')}`;
+    return `user${String(Math.floor(Math.random() * 99_999) + 1).padStart(5, '0')}`;
 }
 
 function freshState() {
@@ -62,7 +62,8 @@ async function runWaggleTurn(environment = process.env) {
     const agent = prompts.rotation[state.turn % prompts.rotation.length];
     const options = prompts.prompts[agent];
     const message = options[Math.floor(Math.random() * options.length)];
-    const baseUrl = (await getParameter(urlParameter)).replace(/\/+$/, '');
+    const siteUrl = await getParameter(urlParameter);
+    const baseUrl = siteUrl.replace(/\/+$/, '');
     const turn = state.turn + 1;
     console.log(
         `Waggle turn ${turn}/${sessionTurns} agent=${agent} user=${state.userId} session=${state.sessionId || '(new)'}`,

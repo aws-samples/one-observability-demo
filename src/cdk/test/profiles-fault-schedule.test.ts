@@ -55,9 +55,9 @@ test('schedules the state machine daily in UTC', () => {
 test('injects, waits for the fault window, then reverts', () => {
     const machine = Object.values(template.findResources('AWS::StepFunctions::StateMachine'))[0];
     const definition = JSON.stringify(machine.Properties.DefinitionString);
-    expect(definition).toContain('\\"InjectFault\\"');
-    expect(definition).toContain('\\"Seconds\\":3600');
-    expect(definition).toContain('\\"RevertFault\\"');
+    expect(definition).toContain(String.raw`\"InjectFault\"`);
+    expect(definition).toContain(String.raw`\"Seconds\":3600`);
+    expect(definition).toContain(String.raw`\"RevertFault\"`);
 });
 
 test('scopes UpdateService to the petsearch service and PassRole to its task roles', () => {
@@ -95,7 +95,8 @@ test('passes cdk-nag', () => {
     const errors = Annotations.fromStack(stack).findError('*', Match.stringLikeRegexp('.*'));
     expect(
         errors.filter(
-            (e) => e.id.startsWith('/TestStack/Fault/') || e.id.includes('/Switch/ServiceRole/DefaultPolicy'),
+            (error) =>
+                error.id.startsWith('/TestStack/Fault/') || error.id.includes('/Switch/ServiceRole/DefaultPolicy'),
         ),
     ).toEqual([]);
 });

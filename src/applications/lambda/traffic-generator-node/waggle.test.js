@@ -38,20 +38,20 @@ const puts = () => mockSend.mock.calls.map(([c]) => c).filter((c) => c.name === 
 
 beforeEach(() => {
     mockSend.mockReset();
-    global.fetch = jest.fn(async () => ({
+    globalThis.fetch = jest.fn(async () => ({
         ok: true,
         status: 200,
         text: async () => 'hello',
-        headers: { get: (name) => (name === 'x-session-id' ? 'session-1' : null) },
+        headers: { get: (name) => (name === 'x-session-id' ? 'session-1' : undefined) },
     }));
 });
 
 test('starts a conversation on the first agent when there is no state', async () => {
-    mockSsm(undefined);
+    mockSsm();
     const result = await runWaggleTurn(environment);
 
     expect(result.body).toMatchObject({ agent: 'nutrition', turn: 1, sessionId: 'session-1' });
-    const [url, init] = global.fetch.mock.calls[0];
+    const [url, init] = globalThis.fetch.mock.calls[0];
     expect(url).toBe('https://petsite.example/waggle/messages');
     expect(JSON.parse(init.body).sessionId).toBe('');
     expect(prompts.prompts.nutrition).toContain(JSON.parse(init.body).message);
@@ -63,7 +63,7 @@ test('continues the session and rotates to the next agent', async () => {
     const result = await runWaggleTurn(environment);
 
     expect(result.body).toMatchObject({ agent: 'ordering', turn: 2, userId: 'user00042' });
-    expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toMatchObject({
+    expect(JSON.parse(globalThis.fetch.mock.calls[0][1].body)).toMatchObject({
         sessionId: 'session-1',
         userId: 'user00042',
     });
@@ -74,16 +74,16 @@ test('starts a new conversation after the last turn', async () => {
     const result = await runWaggleTurn(environment);
 
     expect(result.body).toMatchObject({ agent: 'nutrition', turn: 1 });
-    expect(JSON.parse(global.fetch.mock.calls[0][1].body).sessionId).toBe('');
+    expect(JSON.parse(globalThis.fetch.mock.calls[0][1].body).sessionId).toBe('');
 });
 
 test('fails without advancing the turn when petsite errors', async () => {
     mockSsm({ sessionId: 'session-1', userId: 'user00042', turn: 1 });
-    global.fetch = jest.fn(async () => ({
+    globalThis.fetch = jest.fn(async () => ({
         ok: false,
         status: 502,
         text: async () => 'bad gateway',
-        headers: { get: () => null },
+        headers: { get: () => {} },
     }));
 
     await expect(runWaggleTurn(environment)).rejects.toThrow('HTTP 502');
