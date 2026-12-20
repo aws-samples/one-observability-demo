@@ -2,7 +2,7 @@
 
 These scripts support the Amazon CloudWatch Omni application observability use case "Fix failing payments after a configuration change" of the [One Observability Workshop](https://observability.workshop.aws/). They stage and reverse the payment incident, so they are not part of the running application.
 
-Run them from this folder, `src/applications/microservices/payforadoption-go/omni-use-cases-simulation-scripts/`, in your `one-observability-demo` checkout. The use-case pages tell you when to run each one. All scripts are safe to run more than once.
+Run them from this folder, `src/applications/microservices/payforadoption-go/payments-simulation-scripts-omni/`, in your `one-observability-demo` checkout. The use-case pages tell you when to run each one. All scripts are safe to run more than once.
 
 | Script | What it does |
 | --- | --- |
