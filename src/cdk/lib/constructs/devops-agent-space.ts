@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
  * Pre-provisions the AWS Ops Agent space for the One Observability Workshop.
  *
  * This construct creates the agent space and account association only. It references the
- * IAM roles by ARN — the roles are pre-provisioned separately by DevOpsAgentRoles, following
+ * IAM roles by ARN — the roles are pre-provisioned separately by DevelopmentOpsAgentRoles, following
  * the same split used by OmniRoles. No `iam:CreateRole` or `iam:AttachRolePolicy` is required
  * at space-creation time.
  *
@@ -27,12 +27,12 @@ import { DEVOPS_AGENT_ROLE_NAME, DEVOPS_AGENT_OPERATOR_ROLE_NAME } from './devop
 const SPACE_NAME = 'one-observability-workshop';
 
 /**
- * Properties for DevOpsAgentSpace.
+ * Properties for DevelopmentOpsAgentSpace.
  *
  * Both roles must be pre-provisioned before this construct is instantiated.
- * Use DevOpsAgentRoles (or supply your own) and pass the resulting roles here.
+ * Use DevelopmentOpsAgentRoles (or supply your own) and pass the resulting roles here.
  */
-export interface DevOpsAgentSpaceProps {
+export interface DevelopmentOpsAgentSpaceProperties {
     /**
      * The IAM role assumed by the AWS DevOps Agent service to monitor this account.
      * Must be pre-provisioned — this construct does not create IAM roles.
@@ -50,11 +50,11 @@ export interface DevOpsAgentSpaceProps {
  * Creates the `one-observability-workshop` AWS Ops Agent space and its account association,
  * using pre-provisioned IAM roles supplied via props.
  */
-export class DevOpsAgentSpace extends Construct {
+export class DevelopmentOpsAgentSpace extends Construct {
     /** The agent space. Its ID is available as `agentSpace.ref`. */
     public readonly agentSpace: CfnAgentSpace;
 
-    constructor(scope: Construct, id: string, props: DevOpsAgentSpaceProps) {
+    constructor(scope: Construct, id: string, properties: DevelopmentOpsAgentSpaceProperties) {
         super(scope, id);
 
         // ── Agent space ────────────────────────────────────────────────────────────────
@@ -65,7 +65,7 @@ export class DevOpsAgentSpace extends Construct {
                 'One Observability Workshop — pre-provisioned for Application Observability and Analytics modules',
             operatorApp: {
                 iam: {
-                    operatorAppRoleArn: props.operatorRole.roleArn,
+                    operatorAppRoleArn: properties.operatorRole.roleArn,
                 },
             },
         });
@@ -79,7 +79,7 @@ export class DevOpsAgentSpace extends Construct {
                 aws: {
                     accountId: Stack.of(this).account,
                     accountType: 'monitor',
-                    assumableRoleArn: props.agentRole.roleArn,
+                    assumableRoleArn: properties.agentRole.roleArn,
                 },
             },
         });
@@ -94,7 +94,7 @@ export class DevOpsAgentSpace extends Construct {
         NagSuppressions.addResourceSuppressions(this, [
             {
                 id: 'AwsSolutions-IAM4',
-                reason: 'No IAM resources are created by this construct — roles are referenced by ARN from DevOpsAgentRoles',
+                reason: 'No IAM resources are created by this construct — roles are referenced by ARN from DevelopmentOpsAgentRoles',
             },
         ]);
     }
@@ -102,10 +102,13 @@ export class DevOpsAgentSpace extends Construct {
 
 /**
  * Convenience factory: looks up the pre-provisioned DevOps Agent roles by name and
- * creates the space in one call. Use this when DevOpsAgentRoles and DevOpsAgentSpace
+ * creates the space in one call. Use this when DevelopmentOpsAgentRoles and DevelopmentOpsAgentSpace
  * are both enabled in the same stack.
  */
-export function createDevOpsAgentSpaceFromPreProvisionedRoles(scope: Construct, id: string): DevOpsAgentSpace {
+export function createDevelopmentOpsAgentSpaceFromPreProvisionedRoles(
+    scope: Construct,
+    id: string,
+): DevelopmentOpsAgentSpace {
     const stack = Stack.of(scope);
     const account = stack.account;
     const region = stack.region;
@@ -124,5 +127,5 @@ export function createDevOpsAgentSpaceFromPreProvisionedRoles(scope: Construct, 
 
     void region; // referenced for future cross-region guard if needed
 
-    return new DevOpsAgentSpace(scope, id, { agentRole, operatorRole });
+    return new DevelopmentOpsAgentSpace(scope, id, { agentRole, operatorRole });
 }

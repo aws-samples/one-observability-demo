@@ -12,7 +12,7 @@ SPDX-License-Identifier: Apache-2.0
  * roles using the elevated CodeBuild deployment role instead, following the same Option B pattern
  * used by OmniRoles.
  *
- * DevOpsAgentSpace (the sibling construct) looks these roles up by name rather than creating them,
+ * DevelopmentOpsAgentSpace (the sibling construct) looks these roles up by name rather than creating them,
  * so the two constructs compose cleanly and neither needs elevated IAM write permissions after
  * the roles exist.
  *
@@ -24,14 +24,7 @@ SPDX-License-Identifier: Apache-2.0
  */
 
 import { RemovalPolicy, Stack } from 'aws-cdk-lib';
-import {
-    CfnRole,
-    ManagedPolicy,
-    PolicyDocument,
-    PolicyStatement,
-    Role,
-    ServicePrincipal,
-} from 'aws-cdk-lib/aws-iam';
+import { CfnRole, ManagedPolicy, PolicyDocument, PolicyStatement, Role, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 import { NagSuppressions } from 'cdk-nag';
 import { Construct } from 'constructs';
 
@@ -43,10 +36,10 @@ export const DEVOPS_AGENT_OPERATOR_ROLE_NAME = 'DevOpsAgentRole-WebappAdmin';
  * Pre-provisions the two IAM roles the AWS DevOps Agent space creation wizard requires.
  *
  * This construct creates nothing but roles. The agent space itself is created by the sibling
- * DevOpsAgentSpace construct, which looks these roles up by name so no IAM write permissions
+ * DevelopmentOpsAgentSpace construct, which looks these roles up by name so no IAM write permissions
  * are needed at space-creation time.
  */
-export class DevOpsAgentRoles extends Construct {
+export class DevelopmentOpsAgentRoles extends Construct {
     /** Assumed by the DevOps Agent service to monitor and investigate resources in this account. */
     public readonly agentRole: Role;
 
@@ -76,9 +69,7 @@ export class DevOpsAgentRoles extends Construct {
                         new PolicyStatement({
                             sid: 'CreateResourceExplorerServiceLinkedRole',
                             actions: ['iam:CreateServiceLinkedRole'],
-                            resources: [
-                                'arn:aws:iam::*:role/aws-service-role/resource-explorer-2.amazonaws.com/*',
-                            ],
+                            resources: ['arn:aws:iam::*:role/aws-service-role/resource-explorer-2.amazonaws.com/*'],
                             conditions: {
                                 StringLike: {
                                     'iam:AWSServiceName': 'resource-explorer-2.amazonaws.com',

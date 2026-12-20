@@ -57,9 +57,8 @@ import { TdirRemediation } from '../constructs/tdir-remediation';
 import { TdirUnifiedDataStore } from '../constructs/tdir-unified-data-store';
 import { OmniRoles } from '../constructs/omni-roles';
 import { ParticipantRoles } from '../constructs/participant-roles';
-import { DevOpsAgentSpace } from '../constructs/devops-agent-space';
-import { DevOpsAgentRoles } from '../constructs/devops-agent-roles';
-import { createDevOpsAgentSpaceFromPreProvisionedRoles } from '../constructs/devops-agent-space';
+import { DevelopmentOpsAgentRoles } from '../constructs/devops-agent-roles';
+import { createDevelopmentOpsAgentSpaceFromPreProvisionedRoles } from '../constructs/devops-agent-space';
 import { TdirEscalatedRole } from '../constructs/tdir-escalated-role';
 
 /**
@@ -290,11 +289,11 @@ export class CoreStack extends Stack {
         }
 
         if (CUSTOM_ENABLE_DEVOPS_AGENT_ROLES) {
-            new DevOpsAgentRoles(this, 'DevOpsAgentRoles');
+            new DevelopmentOpsAgentRoles(this, 'DevOpsAgentRoles');
         }
 
         if (CUSTOM_ENABLE_DEVOPS_AGENT_SPACE) {
-            createDevOpsAgentSpaceFromPreProvisionedRoles(this, 'DevOpsAgentSpace');
+            createDevelopmentOpsAgentSpaceFromPreProvisionedRoles(this, 'DevOpsAgentSpace');
         }
     }
 }
