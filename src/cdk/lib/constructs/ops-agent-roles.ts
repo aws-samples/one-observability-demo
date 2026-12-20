@@ -29,8 +29,8 @@ import { NagSuppressions } from 'cdk-nag';
 import { Construct } from 'constructs';
 
 /** Must stay in sync with the PassRole grants in the workshop participant policy. */
-export const OPS_AGENT_ROLE_NAME = 'DevOpsAgentRole-AgentSpace';
-export const OPS_AGENT_OPERATOR_ROLE_NAME = 'DevOpsAgentRole-WebappAdmin';
+export const OPS_AGENT_ROLE_NAME = 'OpsAgentRole-AgentSpace';
+export const OPS_AGENT_OPERATOR_ROLE_NAME = 'OpsAgentRole-WebappAdmin';
 
 /**
  * Pre-provisions the two IAM roles the AWS Ops Agent space creation wizard requires.

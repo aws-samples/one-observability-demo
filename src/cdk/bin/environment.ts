@@ -386,8 +386,8 @@ export const CUSTOM_ENABLE_UDS_CLOUDFRONT_LOGS = process.env.CUSTOM_ENABLE_UDS_C
 export const CUSTOM_ENABLE_OMNI_ROLES = process.env.CUSTOM_ENABLE_OMNI_ROLES != 'false';
 export const CUSTOM_ENABLE_OMNI_ONLINE_EVAL_ROLE = process.env.CUSTOM_ENABLE_OMNI_ONLINE_EVAL_ROLE != 'false';
 /**
- * Pre-provisions the AWS Ops Agent IAM roles (`DevOpsAgentRole-AgentSpace` and
- * `DevOpsAgentRole-WebappAdmin`). Defaults to on. Set to the string 'false' to opt out.
+ * Pre-provisions the AWS Ops Agent IAM roles (`OpsAgentRole-AgentSpace` and
+ * `OpsAgentRole-WebappAdmin`). Defaults to on. Set to the string 'false' to opt out.
  * Must be enabled whenever CUSTOM_ENABLE_OPS_AGENT_SPACE is enabled.
  */
 export const CUSTOM_ENABLE_OPS_AGENT_ROLES = process.env.CUSTOM_ENABLE_OPS_AGENT_ROLES != 'false';
