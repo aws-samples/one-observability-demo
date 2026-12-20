@@ -287,6 +287,8 @@ export class CoreStack extends Stack {
 
         if (CUSTOM_ENABLE_PARTICIPANT_ROLES) {
             new ParticipantRoles(this, 'ParticipantRoles');
+        }
+
         if (CUSTOM_ENABLE_DEVOPS_AGENT_ROLES) {
             new DevOpsAgentRoles(this, 'DevOpsAgentRoles');
         }
