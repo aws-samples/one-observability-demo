@@ -12,7 +12,7 @@ SPDX-License-Identifier: Apache-2.0
  * roles using the elevated CodeBuild deployment role instead, following the same Option B pattern
  * used by OmniRoles.
  *
- * DevelopmentOpsAgentSpace (the sibling construct) looks these roles up by name rather than creating them,
+ * OpsAgentSpace (the sibling construct) looks these roles up by name rather than creating them,
  * so the two constructs compose cleanly and neither needs elevated IAM write permissions after
  * the roles exist.
  *
@@ -29,21 +29,21 @@ import { NagSuppressions } from 'cdk-nag';
 import { Construct } from 'constructs';
 
 /** Must stay in sync with the PassRole grants in the workshop participant policy. */
-export const DEVOPS_AGENT_ROLE_NAME = 'DevOpsAgentRole-AgentSpace';
-export const DEVOPS_AGENT_OPERATOR_ROLE_NAME = 'DevOpsAgentRole-WebappAdmin';
+export const OPS_AGENT_ROLE_NAME = 'DevOpsAgentRole-AgentSpace';
+export const OPS_AGENT_OPERATOR_ROLE_NAME = 'DevOpsAgentRole-WebappAdmin';
 
 /**
- * Pre-provisions the two IAM roles the AWS DevOps Agent space creation wizard requires.
+ * Pre-provisions the two IAM roles the AWS Ops Agent space creation wizard requires.
  *
  * This construct creates nothing but roles. The agent space itself is created by the sibling
- * DevelopmentOpsAgentSpace construct, which looks these roles up by name so no IAM write permissions
+ * OpsAgentSpace construct, which looks these roles up by name so no IAM write permissions
  * are needed at space-creation time.
  */
-export class DevelopmentOpsAgentRoles extends Construct {
-    /** Assumed by the DevOps Agent service to monitor and investigate resources in this account. */
+export class OpsAgentRoles extends Construct {
+    /** Assumed by the Ops Agent service to monitor and investigate resources in this account. */
     public readonly agentRole: Role;
 
-    /** Operator app role — assumed by participants when they sign in to the DevOps Agent web app. */
+    /** Operator app role — assumed by participants when they sign in to the Ops Agent web app. */
     public readonly operatorRole: Role;
 
     constructor(scope: Construct, id: string) {
@@ -54,7 +54,7 @@ export class DevelopmentOpsAgentRoles extends Construct {
 
         // ── Agent access role ──────────────────────────────────────────────────────────
         this.agentRole = new Role(this, 'AgentRole', {
-            roleName: DEVOPS_AGENT_ROLE_NAME,
+            roleName: OPS_AGENT_ROLE_NAME,
             description:
                 'Assumed by the AWS Ops Agent service to monitor and investigate resources in the workshop account',
             assumedBy: new ServicePrincipal('aidevops.amazonaws.com', {
@@ -82,7 +82,7 @@ export class DevelopmentOpsAgentRoles extends Construct {
         });
 
         // Override CDK's default single-action trust policy with the cross-service confused
-        // deputy pattern required by the DevOps Agent service.
+        // deputy pattern required by the Ops Agent service.
         (this.agentRole.node.defaultChild as CfnRole).assumeRolePolicyDocument = {
             Version: '2012-10-17',
             Statement: [
@@ -97,7 +97,7 @@ export class DevelopmentOpsAgentRoles extends Construct {
 
         // ── Operator role ──────────────────────────────────────────────────────────────
         this.operatorRole = new Role(this, 'OperatorRole', {
-            roleName: DEVOPS_AGENT_OPERATOR_ROLE_NAME,
+            roleName: OPS_AGENT_OPERATOR_ROLE_NAME,
             description: 'Operator app role for AWS Ops Agent — assumed by workshop participants via the web app',
             assumedBy: new ServicePrincipal('aidevops.amazonaws.com'),
             managedPolicies: [ManagedPolicy.fromAwsManagedPolicyName('AIDevOpsOperatorAppAccessPolicy')],
@@ -114,7 +114,7 @@ export class DevelopmentOpsAgentRoles extends Construct {
             [
                 {
                     id: 'AwsSolutions-IAM4',
-                    reason: 'AWS DevOps Agent requires its managed policies on the agent access and operator roles',
+                    reason: 'AWS Ops Agent requires its managed policies on the agent access and operator roles',
                 },
                 {
                     id: 'AwsSolutions-IAM5',
