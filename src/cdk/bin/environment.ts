@@ -392,7 +392,7 @@ export const CUSTOM_ENABLE_OMNI_ONLINE_EVAL_ROLE = process.env.CUSTOM_ENABLE_OMN
  */
 export const CUSTOM_ENABLE_OPS_AGENT_ROLES = process.env.CUSTOM_ENABLE_OPS_AGENT_ROLES != 'false';
 /**
- * Pre-provisions the AWS Ops Agent space `one-observability-workshop` and its account
+ * Pre-provisions the AWS Ops Agent space `pet-adoptions` and its account
  * association. Defaults to on. Set to the string 'false' to opt out.
  * Requires CUSTOM_ENABLE_OPS_AGENT_ROLES to be enabled.
  */

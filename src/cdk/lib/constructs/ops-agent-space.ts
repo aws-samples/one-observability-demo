@@ -24,7 +24,7 @@ import { NagSuppressions } from 'cdk-nag';
 import { Construct } from 'constructs';
 import { OPS_AGENT_ROLE_NAME, OPS_AGENT_OPERATOR_ROLE_NAME } from './ops-agent-roles';
 
-const SPACE_NAME = 'one-observability-workshop';
+const SPACE_NAME = 'pet-adoptions';
 
 /**
  * Properties for OpsAgentSpace.
@@ -47,7 +47,7 @@ export interface OpsAgentSpaceProperties {
 }
 
 /**
- * Creates the `one-observability-workshop` AWS Ops Agent space and its account association,
+ * Creates the `pet-adoptions` AWS Ops Agent space and its account association,
  * using pre-provisioned IAM roles supplied via props.
  */
 export class OpsAgentSpace extends Construct {
