@@ -46,11 +46,12 @@ const SPACE_ACCESS_ROLE_NAME = 'CloudWatchOmniSpaceAccessRole-workshop';
 const DATASET_INTEGRATION_ROLE_NAME = 'CloudWatchOmniDatasetIntegrationExecutionRole-workshop';
 const ONLINE_EVALUATION_ROLE_NAME = 'WaggleOnlineEvaluationRole';
 
-/** Attached to the space access role. The first is mandatory, the other two are chosen during setup. */
+/** Attached to the space access role. The first is mandatory, the next two are chosen during setup, and the last lets Omni list and use AWS Ops Agent spaces. */
 const SPACE_ACCESS_MANAGED_POLICIES = [
     'CloudWatchOmniSpaceAccessPolicy',
     'CloudWatchOmniAWSIntegrationPolicy',
     'CloudWatchOmniModelInferencePolicy',
+    'AIDevOpsAgentFullAccess',
 ];
 
 /**
