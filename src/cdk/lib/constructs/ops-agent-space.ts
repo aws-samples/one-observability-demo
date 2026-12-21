@@ -62,7 +62,7 @@ export class OpsAgentSpace extends Construct {
         this.agentSpace = new CfnAgentSpace(this, 'Space', {
             name: SPACE_NAME,
             description:
-                'One Observability Workshop — pre-provisioned for Application Observability and Analytics modules',
+                'One Observability Workshop, pre-provisioned for the Application Observability and Analytics modules',
             operatorApp: {
                 iam: {
                     operatorAppRoleArn: properties.operatorRole.roleArn,
@@ -94,7 +94,7 @@ export class OpsAgentSpace extends Construct {
         NagSuppressions.addResourceSuppressions(this, [
             {
                 id: 'AwsSolutions-IAM4',
-                reason: 'No IAM resources are created by this construct — roles are referenced by ARN from OpsAgentRoles',
+                reason: 'No IAM resources are created by this construct. Roles are referenced by ARN from OpsAgentRoles',
             },
         ]);
     }
