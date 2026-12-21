@@ -248,7 +248,8 @@ export const TRAFFIC_GENERATOR_FUNCTION = {
     handler: 'handler',
     scheduleExpression: 'rate(2 minutes)',
     enableSchedule: CONCURRENT_USERS > 0,
-    timeout: Duration.seconds(90),
+    // A Waggle chat turn can take minutes while the agents work.
+    timeout: Duration.seconds(300),
 };
 
 export const PETFOOD_IMAGE_GENERATOR_FUNCTION = {
@@ -361,6 +362,16 @@ export const EKS_CLUSTER_ACCESS_ROLE_NAME = process.env.EKS_CLUSTER_ACCESS_ROLE_
 export const CUSTOM_ENABLE_SLO = process.env.CUSTOM_ENABLE_SLO == 'true' || false;
 export const CUSTOM_ENABLE_ZEUS = process.env.CUSTOM_ENABLE_ZEUS == 'true' || false;
 
+/** Sends one Waggle chat turn through petsite on a schedule. */
+export const ENABLE_WAGGLE_TRAFFIC = process.env.ENABLE_WAGGLE_TRAFFIC != 'false';
+export const WAGGLE_TRAFFIC_SCHEDULE = process.env.WAGGLE_TRAFFIC_SCHEDULE || 'rate(30 minutes)';
+
+/** Daily petsearch CPU regression for the profiles use case. Set to false to skip it. */
+export const ENABLE_PROFILES_FAULT_SCHEDULE = process.env.ENABLE_PROFILES_FAULT_SCHEDULE != 'false';
+/** EventBridge Scheduler expression, in UTC. */
+export const PROFILES_FAULT_SCHEDULE = process.env.PROFILES_FAULT_SCHEDULE || 'cron(0 16 * * ? *)';
+export const PROFILES_FAULT_DURATION_MINUTES = Number(process.env.PROFILES_FAULT_DURATION_MINUTES || '60');
+
 /** Threat Detection and Incident Response (TDIR) feature flags */
 export const CUSTOM_ENABLE_DETECTIVE = process.env.CUSTOM_ENABLE_DETECTIVE == 'true' || false;
 export const CUSTOM_ENABLE_UDS = process.env.CUSTOM_ENABLE_UDS == 'true' || false;
@@ -385,6 +396,18 @@ export const CUSTOM_ENABLE_UDS_CLOUDFRONT_LOGS = process.env.CUSTOM_ENABLE_UDS_C
  */
 export const CUSTOM_ENABLE_OMNI_ROLES = process.env.CUSTOM_ENABLE_OMNI_ROLES != 'false';
 export const CUSTOM_ENABLE_OMNI_ONLINE_EVAL_ROLE = process.env.CUSTOM_ENABLE_OMNI_ONLINE_EVAL_ROLE != 'false';
+/**
+ * Pre-provisions the AWS Ops Agent IAM roles (`OpsAgentRole-AgentSpace` and
+ * `OpsAgentRole-WebappAdmin`). Defaults to on. Set to the string 'false' to opt out.
+ * Must be enabled whenever CUSTOM_ENABLE_OPS_AGENT_SPACE is enabled.
+ */
+export const CUSTOM_ENABLE_OPS_AGENT_ROLES = process.env.CUSTOM_ENABLE_OPS_AGENT_ROLES != 'false';
+/**
+ * Pre-provisions the AWS Ops Agent space `pet-adoptions` and its account
+ * association. Defaults to on. Set to the string 'false' to opt out.
+ * Requires CUSTOM_ENABLE_OPS_AGENT_ROLES to be enabled.
+ */
+export const CUSTOM_ENABLE_OPS_AGENT_SPACE = process.env.CUSTOM_ENABLE_OPS_AGENT_SPACE != 'false';
 
 /**
  * Pre-provisioned roles for the console wizards (Synthetics, custom-widget/EMF Lambda, RUM, Managed Grafana,

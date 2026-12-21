@@ -1,0 +1,52 @@
+{
+  "_comment": "One prompt per invocation, picked by rotating through `rotation`. The rotation order matters: nutrition runs before ordering inside every cycle, so an ordering prompt can say 'add that to my cart' and the orchestrator still has the recommendation in session memory. Session length is a whole number of cycles (see WAGGLE_SESSION_TURNS) so a new session always starts on nutrition. Only puppy, kitten and bunny exist in the catalog (common/petstore.py PET_TYPES): asking about a hamster or a bird makes the orchestrator answer directly and no sub-agent is called.",
+  "rotation": [
+    "nutrition",
+    "ordering",
+    "adoption",
+    "concierge"
+  ],
+  "prompts": {
+    "_nutrition_comment": "Name a pet type and a color. Without them the specialist asks for a pet id or description instead of recommending, and the ordering turn that follows has nothing to add to the cart. Valid colors: black, brown, white.",
+    "nutrition": [
+      "I have a brown puppy. What should I feed him?",
+      "I have a white kitten, no health issues. What food do you recommend for her?",
+      "What's the best food for my black bunny?",
+      "Can you recommend a food for my brown puppy? He has a sensitive stomach.",
+      "My white kitten is a fussy eater. What food would you suggest?",
+      "What do you recommend feeding my brown bunny?",
+      "I have a black puppy who is growing fast. Which food is best for him?",
+      "Which food would you recommend for my black kitten? I'm a first time cat owner."
+    ],
+    "ordering": [
+      "Great, add that to my cart and check out.",
+      "Please order the food you just recommended.",
+      "Add that to my cart and place the order for me.",
+      "I'll take it. Put it in my cart and complete the checkout.",
+      "Sounds good, order that one.",
+      "Add your top recommendation to my cart and pay for it.",
+      "Let's go with that. Check out for me please.",
+      "Order it and show me the order details."
+    ],
+    "adoption": [
+      "While I'm here, what puppies do you have available for adoption?",
+      "Do you have any kittens up for adoption right now?",
+      "Are there any bunnies available for adoption?",
+      "Show me the pets available for adoption.",
+      "What white pets do you have for adoption?",
+      "Do you have any brown puppies looking for a home?",
+      "I'd like to see the kittens available for adoption.",
+      "What black pets are available for adoption at the moment?"
+    ],
+    "concierge": [
+      "How often should I take a new pet to the vet?",
+      "Is it hard to introduce a new pet to one I already have?",
+      "How long do bunnies usually live as pets?",
+      "What should a first time pet owner know before adopting?",
+      "What are your store hours?",
+      "Do you have a return policy on pet food?",
+      "Any tips for house training a puppy?",
+      "What's the difference between adopting a puppy and a kitten for a busy household?"
+    ]
+  }
+}
