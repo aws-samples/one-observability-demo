@@ -98,7 +98,7 @@ export class OpsAgentRoles extends Construct {
         // ── Operator role ──────────────────────────────────────────────────────────────
         this.operatorRole = new Role(this, 'OperatorRole', {
             roleName: OPS_AGENT_OPERATOR_ROLE_NAME,
-            description: 'Operator app role for AWS Ops Agent — assumed by workshop participants via the web app',
+            description: 'Operator app role for AWS Ops Agent, assumed by workshop participants through the web app',
             assumedBy: new ServicePrincipal('aidevops.amazonaws.com'),
             managedPolicies: [ManagedPolicy.fromAwsManagedPolicyName('AIDevOpsOperatorAppAccessPolicy')],
         });
