@@ -68,13 +68,14 @@ test('space access role trusts CloudWatch Omni for this account only', () => {
     });
 });
 
-test('space access role carries the three AWS managed Omni policies', () => {
+test('space access role carries the Omni and Ops Agent managed policies', () => {
     const space = roleByName(synthesize(), 'CloudWatchOmniSpaceAccessRole-workshop');
     const arns = JSON.stringify(space.Properties.ManagedPolicyArns);
     for (const policy of [
         'CloudWatchOmniSpaceAccessPolicy',
         'CloudWatchOmniAWSIntegrationPolicy',
         'CloudWatchOmniModelInferencePolicy',
+        'AIDevOpsAgentFullAccess',
     ]) {
         expect(arns).toContain(`:iam::aws:policy/${policy}`);
     }
