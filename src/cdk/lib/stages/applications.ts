@@ -12,7 +12,7 @@ SPDX-License-Identifier: Apache-2.0
  * **Microservices** (across 4 languages plus the AgentCore agents):
  * - `payforadoption-go` — Go service on ECS Fargate with OpenTelemetry Go SDK, Aurora correlation
  * - `petlistadoption-py` — Python/FastAPI on ECS Fargate with ADOT auto-instrumentation, Prometheus metrics
- * - `petsearch-java` — Java/Spring Boot on ECS Fargate with Application Signals, manual + auto instrumentation
+ * - `petsearch-java` — Java/Spring Boot on ECS Fargate, OTLP to the CloudWatch agent with profiles, manual + auto instrumentation
  * - `petsite-net` — .NET on EKS with CloudWatch agent, Application Signals
  * - `petfood-rs` — Rust/Axum on ECS Fargate with OpenTelemetry Rust SDK, custom Prometheus metrics
  * - `waggle-ai-*` — multi-framework AI agents on Bedrock AgentCore (orchestrator + sub-agents)
@@ -34,7 +34,7 @@ SPDX-License-Identifier: Apache-2.0
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { RemovalPolicy, Stack, StackProps, Stage, Fn } from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-import { Cluster } from 'aws-cdk-lib/aws-ecs';
+import { Cluster, TaskDefinition } from 'aws-cdk-lib/aws-ecs';
 import { Utilities } from '../utils/utilities';
 import { WorkshopNetwork } from '../constructs/network';
 import { WorkshopEcs } from '../constructs/ecs';
@@ -44,9 +44,12 @@ import {
     CUSTOM_ENABLE_SLO,
     CUSTOM_ENABLE_WAF,
     ENABLE_OPENSEARCH,
+    ENABLE_PROFILES_FAULT_SCHEDULE,
     ENABLE_WAGGLE_AI_AGENTS,
     HostType,
     PARAMETER_STORE_PREFIX,
+    PROFILES_FAULT_DURATION_MINUTES,
+    PROFILES_FAULT_SCHEDULE,
 } from '../../bin/environment';
 import {
     CloudWatchAgentTraceMode,
@@ -91,6 +94,8 @@ import { GlobalWaf, RegionalWaf } from '../constructs/waf';
 import { CfnWebACLAssociation } from 'aws-cdk-lib/aws-wafv2';
 import { DynamoDBWriteTestConstruct } from '../serverless/functions/dynamo-capacity/dynamo-database-write-test-construct';
 import { ManagedPrometheusCollector } from '../constructs/managed-prometheus-collector';
+import { ProfilesFaultSchedule } from '../constructs/profiles-fault-schedule';
+import { ApplicationLoadBalancedFargateService } from 'aws-cdk-lib/aws-ecs-patterns';
 
 /** Defines where and how a microservice is deployed (host type, compute type, architecture). */
 export interface MicroserviceApplicationPlacement {
@@ -179,6 +184,7 @@ export class MicroservicesStage extends Stage {
  * Lambda functions, canaries, and WAF associations.
  */
 export class MicroservicesStack extends Stack {
+    private petSearchFaultTarget?: { serviceName: string; taskDefinition: TaskDefinition; containerName: string };
     public microservices: Map<string, Microservice>;
 
     constructor(scope: Construct, id: string, properties: MicroserviceApplicationsProperties) {
@@ -396,16 +402,37 @@ export class MicroservicesStack extends Stack {
                         containerPort: 8080,
                         createLoadBalancer: true,
                         cloudMapNamespace: imports.cloudMap,
-                        enableCloudWatchAgent: false,
+                        enableCloudWatchAgent: true,
+                        cloudWatchAgentTraceMode: CloudWatchAgentTraceMode.OTLP,
                         table: imports.dynamodbExports.table,
                         bucket: imports.assetsBucket,
                         additionalEnvironment: {
                             OTEL_SERVICE_NAME: 'petsearch-api-java',
                             OTEL_RESOURCE_ATTRIBUTES:
                                 'service.name=petsearch-api-java,service.namespace=petadoptions,deployment.environment=ecs:PetsiteECS-cluster',
+                            OTEL_EXPORTER_OTLP_PROTOCOL: 'http/protobuf',
+                            OTEL_EXPORTER_OTLP_ENDPOINT: 'http://localhost:4318',
+                            OTEL_AWS_PROFILER_ENABLED: 'true',
+                            OTEL_AWS_PROFILER_ENDPOINT: 'http://localhost:4318/v1development/profiles',
+                            // wall mode exceeds CloudWatch's 16,000-samples-per-profile limit on a busy JVM.
+                            OTEL_AWS_PROFILER_MODE: 'cpu',
+                            OTEL_AWS_PROFILER_MEMORY_ENABLED: 'true',
                         },
                         enableSLO: CUSTOM_ENABLE_SLO,
                     });
+                    if (ENABLE_PROFILES_FAULT_SCHEDULE && !service.disableService) {
+                        const petSearchService =
+                            (svc.loadBalancedService as ApplicationLoadBalancedFargateService | undefined)?.service ??
+                            svc.service;
+                        if (!petSearchService) {
+                            throw new Error('ENABLE_PROFILES_FAULT_SCHEDULE needs the petsearch ECS service');
+                        }
+                        this.petSearchFaultTarget = {
+                            serviceName: petSearchService.serviceName,
+                            taskDefinition: svc.taskDefinition,
+                            containerName: svc.container.containerName,
+                        };
+                    }
                 } else {
                     throw new Error(`EKS is not supported for ${name}`);
                 }
@@ -609,6 +636,7 @@ export class MicroservicesStack extends Stack {
             throw new Error('Traffic canary not found');
         }
 
+        let trafficGenerator: TrafficGeneratorFunction | undefined;
         for (const name of properties.lambdaFunctions.keys()) {
             const lambdafunction = properties.lambdaFunctions.get(name) as WorkshopLambdaFunctionProperties;
 
@@ -627,7 +655,7 @@ export class MicroservicesStack extends Stack {
                 }
             }
             if (name == LambdaFunctionNames.TrafficGenerator) {
-                new TrafficGeneratorFunction(this, name, {
+                trafficGenerator = new TrafficGeneratorFunction(this, name, {
                     ...lambdafunction,
                 });
             }
@@ -674,6 +702,19 @@ export class MicroservicesStack extends Stack {
                     ...lambdafunction,
                 });
             }
+        }
+
+        if (this.petSearchFaultTarget) {
+            if (!trafficGenerator) {
+                throw new Error('ENABLE_PROFILES_FAULT_SCHEDULE needs the traffic generator Lambda');
+            }
+            new ProfilesFaultSchedule(this, 'PetSearchProfilesFault', {
+                cluster: imports.ecsExports.cluster,
+                ...this.petSearchFaultTarget,
+                scheduleExpression: PROFILES_FAULT_SCHEDULE,
+                faultDurationMinutes: PROFILES_FAULT_DURATION_MINUTES,
+                switchFunction: trafficGenerator.function,
+            });
         }
 
         NagSuppressions.addResourceSuppressions(canaryArtifactBucket, [

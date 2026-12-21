@@ -97,4 +97,8 @@ describe('Traffic Generator Lambda', () => {
 
         await expect(handler(event)).rejects.toThrow('Petsite URL parameter name not set in environment variables');
     });
+
+    test('should reject an unknown scenario', async () => {
+        await expect(handler({ scenario: 'nope' })).rejects.toThrow('Unknown scenario: nope');
+    });
 });
