@@ -70,14 +70,14 @@ async function runWaggleTurn(environment = process.env) {
     );
 
     const started = Date.now();
-    const response = await fetch(`${baseUrl}/waggle/messages`, {
+    const response = await fetch(`${baseUrl}/Waggle/SendMessage`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             Accept: '*/*',
             'User-Agent': BROWSER_USER_AGENT,
             Origin: baseUrl,
-            Referer: `${baseUrl}/waggle?userId=${state.userId}`,
+            Referer: `${baseUrl}/Waggle?userId=${state.userId}`,
         },
         body: JSON.stringify({ message, userId: state.userId, sessionId: state.sessionId }),
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

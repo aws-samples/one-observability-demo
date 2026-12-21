@@ -52,7 +52,7 @@ test('starts a conversation on the first agent when there is no state', async ()
 
     expect(result.body).toMatchObject({ agent: 'nutrition', turn: 1, sessionId: 'session-1' });
     const [url, init] = globalThis.fetch.mock.calls[0];
-    expect(url).toBe('https://petsite.example/waggle/messages');
+    expect(url).toBe('https://petsite.example/Waggle/SendMessage');
     expect(JSON.parse(init.body).sessionId).toBe('');
     expect(prompts.prompts.nutrition).toContain(JSON.parse(init.body).message);
     expect(JSON.parse(puts()[0].input.Value)).toMatchObject({ sessionId: 'session-1', turn: 1 });
