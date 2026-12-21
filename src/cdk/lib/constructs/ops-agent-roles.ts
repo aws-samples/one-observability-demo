@@ -23,7 +23,7 @@ SPDX-License-Identifier: Apache-2.0
  * @packageDocumentation
  */
 
-import { RemovalPolicy, Stack } from 'aws-cdk-lib';
+import { Aws, RemovalPolicy, Stack } from 'aws-cdk-lib';
 import { CfnRole, ManagedPolicy, PolicyDocument, PolicyStatement, Role, ServicePrincipal } from 'aws-cdk-lib/aws-iam';
 import { NagSuppressions } from 'cdk-nag';
 import { Construct } from 'constructs';
@@ -51,6 +51,11 @@ export class OpsAgentRoles extends Construct {
 
         const stack = Stack.of(this);
         const account = stack.account;
+        // The service rejects a space whose roles' trust policies lack SourceAccount or SourceArn.
+        const trustCondition = {
+            StringEquals: { 'aws:SourceAccount': account },
+            ArnLike: { 'aws:SourceArn': `arn:${Aws.PARTITION}:aidevops:${stack.region}:${account}:agentspace/*` },
+        };
 
         // ── Agent access role ──────────────────────────────────────────────────────────
         this.agentRole = new Role(this, 'AgentRole', {
@@ -90,7 +95,7 @@ export class OpsAgentRoles extends Construct {
                     Effect: 'Allow',
                     Principal: { Service: 'aidevops.amazonaws.com' },
                     Action: ['sts:AssumeRole', 'sts:TagSession', 'sts:SetSourceIdentity'],
-                    Condition: { StringEquals: { 'aws:SourceAccount': account } },
+                    Condition: trustCondition,
                 },
             ],
         };
@@ -102,6 +107,18 @@ export class OpsAgentRoles extends Construct {
             assumedBy: new ServicePrincipal('aidevops.amazonaws.com'),
             managedPolicies: [ManagedPolicy.fromAwsManagedPolicyName('AIDevOpsOperatorAppAccessPolicy')],
         });
+
+        (this.operatorRole.node.defaultChild as CfnRole).assumeRolePolicyDocument = {
+            Version: '2012-10-17',
+            Statement: [
+                {
+                    Effect: 'Allow',
+                    Principal: { Service: 'aidevops.amazonaws.com' },
+                    Action: ['sts:AssumeRole', 'sts:TagSession'],
+                    Condition: trustCondition,
+                },
+            ],
+        };
 
         // A space keeps the role ARNs it was created with. Removing a role out from under a live
         // space breaks it. Retained on stack delete; workshop teardown cleans up explicitly.
