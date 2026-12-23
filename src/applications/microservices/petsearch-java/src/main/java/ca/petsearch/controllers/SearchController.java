@@ -276,11 +276,13 @@ public class SearchController {
             span.setAttribute("error.userId", resolvedUserId);
             String errorMsg = validatedPetType + " pet type not found";
             span.setAttribute("error.message", errorMsg);
-            // Explicitly set OTel span status to ERROR so STATUS_CODE_ERROR is emitted regardless
-            // of the HTTP status code auto-instrumentation rule (OTel v2 HTTP semconv maps 4xx to
-            // STATUS_CODE_UNSET on server spans; this override restores the expected ERROR signal).
+            // Mark the inner custom span ERROR so STATUS_CODE_ERROR appears in span metrics.
             span.setStatus(StatusCode.ERROR, errorMsg);
             span.end();
+            // Also mark the outer HTTP server span ERROR so the trace appears in error trace views.
+            // Span.current() is the auto-instrumented Spring/Tomcat server span — it is still active
+            // at this point because the custom span was started but never made current via makeCurrent().
+            Span.current().setStatus(StatusCode.ERROR, errorMsg);
             ErrorResponse errorResponse = new ErrorResponse(
                     404,
                     errorMsg,
