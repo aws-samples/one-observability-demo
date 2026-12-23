@@ -20,6 +20,7 @@ import com.amazonaws.services.simplesystemsmanagement.model.GetParameterRequest;
 import com.amazonaws.services.simplesystemsmanagement.model.GetParameterResult;
 import com.amazonaws.services.simplesystemsmanagement.model.ParameterNotFoundException;
 import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.api.trace.StatusCode;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Scope;
 import io.opentelemetry.instrumentation.annotations.WithSpan;
@@ -275,6 +276,7 @@ public class SearchController {
             span.setAttribute("error.userId", resolvedUserId);
             String errorMsg = validatedPetType + " pet type not found";
             span.setAttribute("error.message", errorMsg);
+            span.setStatus(StatusCode.ERROR, errorMsg);
             span.end();
             ErrorResponse errorResponse = new ErrorResponse(
                     404,
